@@ -1,0 +1,568 @@
+-- // Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+-- // Wait for player
+local player = Players.LocalPlayer
+repeat task.wait() until player
+
+-- // Execute external fly script FIRST with error handling
+pcall(function()
+    loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Universal-Fly-46939"))()
+end)
+
+-- // Wait for PlayerGui
+repeat task.wait() until player:FindFirstChild("PlayerGui")
+
+-- // Key GUI
+local keyGui = Instance.new("ScreenGui")
+keyGui.Name = "KeyAuth"
+keyGui.Parent = player.PlayerGui
+keyGui.ResetOnSpawn = false
+keyGui.Enabled = true
+keyGui.DisplayOrder = 999999
+keyGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- // Key Frame
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0, 250, 0, 150)
+keyFrame.Position = UDim2.new(0.5, -125, 0.5, -75)
+keyFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+keyFrame.Parent = keyGui
+Instance.new("UICorner", keyFrame).CornerRadius = UDim.new(0, 10)
+
+-- // Key Title
+local keyTitle = Instance.new("TextLabel")
+keyTitle.Size = UDim2.new(1, 0, 0, 30)
+keyTitle.BackgroundTransparency = 1
+keyTitle.TextColor3 = Color3.fromRGB(255, 0, 0)
+keyTitle.Text = "NOCTURNAL"
+keyTitle.Font = Enum.Font.SourceSansBold
+keyTitle.TextSize = 20
+keyTitle.Parent = keyFrame
+
+-- // Key Input
+local keyInput = Instance.new("TextBox")
+keyInput.Size = UDim2.new(0.9, 0, 0, 35)
+keyInput.Position = UDim2.new(0.05, 0, 0.35, 0)
+keyInput.PlaceholderText = "Enter Key"
+keyInput.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+keyInput.Font = Enum.Font.SourceSans
+keyInput.TextSize = 16
+keyInput.Parent = keyFrame
+Instance.new("UICorner", keyInput).CornerRadius = UDim.new(0, 6)
+
+-- // Key Submit
+local keySubmit = Instance.new("TextButton")
+keySubmit.Size = UDim2.new(0.9, 0, 0, 35)
+keySubmit.Position = UDim2.new(0.05, 0, 0.7, 0)
+keySubmit.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+keySubmit.TextColor3 = Color3.fromRGB(255, 255, 255)
+keySubmit.Text = "Submit"
+keySubmit.Font = Enum.Font.SourceSansBold
+keySubmit.TextSize = 18
+keySubmit.Parent = keyFrame
+Instance.new("UICorner", keySubmit).CornerRadius = UDim.new(0, 6)
+
+-- // Welcome Notification (centered)
+local welcome = Instance.new("TextLabel")
+welcome.Size = UDim2.new(0, 250, 0, 40)
+welcome.Position = UDim2.new(0.5, -125, 0.3, 0)
+welcome.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+welcome.TextColor3 = Color3.fromRGB(255, 0, 0)
+welcome.Text = "MADE BY NOCTURNAL"
+welcome.Font = Enum.Font.SourceSansBold
+welcome.TextSize = 18
+welcome.Parent = keyGui
+Instance.new("UICorner", welcome).CornerRadius = UDim.new(0, 8)
+
+task.wait(2)
+if welcome then welcome:Destroy() end
+
+-- // Submit Function
+keySubmit.MouseButton1Click:Connect(function()
+    if keyInput.Text == "nocturnalismydad" then
+        keyGui:Destroy()
+        loadMain()
+    else
+        keyInput.Text = ""
+        keyInput.PlaceholderText = "Wrong Key"
+    end
+end)
+
+-- // Main Script
+function loadMain()
+    -- // Main GUI
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "Nocturnal"
+    gui.Parent = player.PlayerGui
+    gui.ResetOnSpawn = false
+    gui.Enabled = true
+    gui.DisplayOrder = 999999
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+    -- // Main Frame
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 250, 0, 450)
+    frame.Position = UDim2.new(0.5, -125, 0.5, -225)
+    frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = gui
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+
+    -- // Title Bar
+    local titleBar = Instance.new("Frame")
+    titleBar.Size = UDim2.new(1, 0, 0, 35)
+    titleBar.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+    titleBar.Parent = frame
+    Instance.new("UICorner", titleBar).CornerRadius = UDim.new(0, 10)
+
+    local titleText = Instance.new("TextLabel")
+    titleText.Size = UDim2.new(1, -70, 1, 0)
+    titleText.Position = UDim2.new(0, 10, 0, 0)
+    titleText.BackgroundTransparency = 1
+    titleText.TextColor3 = Color3.fromRGB(255, 0, 0)
+    titleText.Text = "NOCTURNAL V2"
+    titleText.Font = Enum.Font.SourceSansBold
+    titleText.TextSize = 18
+    titleText.TextXAlignment = Enum.TextXAlignment.Left
+    titleText.Parent = titleBar
+
+    -- // Minimize Button
+    local minBtn = Instance.new("TextButton")
+    minBtn.Size = UDim2.new(0, 30, 0, 30)
+    minBtn.Position = UDim2.new(1, -65, 0, 2.5)
+    minBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    minBtn.Text = "−"
+    minBtn.Font = Enum.Font.SourceSansBold
+    minBtn.TextSize = 20
+    minBtn.Parent = titleBar
+    Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
+
+    -- // Close Button
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Size = UDim2.new(0, 30, 0, 30)
+    closeBtn.Position = UDim2.new(1, -30, 0, 2.5)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeBtn.Text = "X"
+    closeBtn.Font = Enum.Font.SourceSansBold
+    closeBtn.TextSize = 18
+    closeBtn.Parent = titleBar
+    Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+    -- // Button Container
+    local container = Instance.new("ScrollingFrame")
+    container.Size = UDim2.new(1, 0, 1, -35)
+    container.Position = UDim2.new(0, 0, 0, 35)
+    container.BackgroundTransparency = 1
+    container.BorderSizePixel = 0
+    container.ScrollBarThickness = 5
+    container.CanvasSize = UDim2.new(0, 0, 0, 0)
+    container.Parent = frame
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 5)
+    layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    layout.Parent = container
+
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        container.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 10)
+    end)
+
+    -- // Custom notification (centered)
+    local function notify(msg)
+        local notif = Instance.new("TextLabel")
+        notif.Size = UDim2.new(0, 200, 0, 40)
+        notif.Position = UDim2.new(0.5, -100, 0.4, 0)  -- centered
+        notif.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+        notif.TextColor3 = Color3.fromRGB(255, 0, 0)
+        notif.Text = msg
+        notif.Font = Enum.Font.SourceSansBold
+        notif.TextSize = 16
+        notif.Parent = gui
+        notif.ZIndex = 10
+        Instance.new("UICorner", notif).CornerRadius = UDim.new(0, 8)
+        
+        -- Fade out and destroy
+        local fade = TweenService:Create(notif, TweenInfo.new(0.5, Enum.EasingStyle.Linear), {TextTransparency = 1, BackgroundTransparency = 1})
+        task.wait(2)
+        fade:Play()
+        fade.Completed:Connect(function()
+            notif:Destroy()
+        end)
+    end
+
+    notify("MADE BY NOCTURNAL")
+
+    -- // Minimize Function
+    local minimized = false
+
+    minBtn.MouseButton1Click:Connect(function()
+        minimized = not minimized
+        if minimized then
+            frame.Size = UDim2.new(0, 250, 0, 35)
+            minBtn.Text = "□"
+            container.Visible = false
+        else
+            frame.Size = UDim2.new(0, 250, 0, 450)
+            minBtn.Text = "−"
+            container.Visible = true
+        end
+    end)
+
+    closeBtn.MouseButton1Click:Connect(function()
+        gui:Destroy()
+    end)
+
+    -- // Button Creator
+    local function createBtn(text, cb)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0.95, 0, 0, 40)
+        btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        btn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        btn.Text = text
+        btn.Font = Enum.Font.SourceSansBold
+        btn.TextSize = 16
+        btn.Parent = container
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+        btn.MouseButton1Click:Connect(cb)
+        return btn
+    end
+
+    -- // Tween Teleport Function
+    local function tweenTeleport(position, speed)
+        if not player.Character then return end
+        local root = player.Character:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        local distance = (position - root.Position).Magnitude
+        local time = distance / speed
+        
+        local tweenInfo = TweenInfo.new(
+            time,
+            Enum.EasingStyle.Linear,
+            Enum.EasingDirection.InOut
+        )
+        
+        local tween = TweenService:Create(root, tweenInfo, {CFrame = CFrame.new(position)})
+        tween:Play()
+    end
+
+    -- // Remove Arms Function
+    local function removeArms()
+        local character = player.Character
+        if not character then return end
+        
+        local arms = {"Left Arm", "Right Arm", "LeftHand", "RightHand"}
+        for _, armName in ipairs(arms) do
+            local arm = character:FindFirstChild(armName)
+            if arm then
+                arm:Destroy()
+            end
+        end
+        notify("Arms removed")
+    end
+
+    -- // Thunder God Remote
+    local remote = game:GetService("ReplicatedStorage"):FindFirstChild("events") and 
+                   game:GetService("ReplicatedStorage").events:FindFirstChild("remote")
+
+    -- // ========== THUNDER GOD SPAM ==========
+    local spamActive = false
+    local spamThread = nil
+    local currentMode = "HIGH"
+
+    local spamConfig = {
+        LOW = { hits = 100000, batches = 1000, hitsPerBatch = 100 },
+        MEDIUM = { hits = 200000, batches = 2000, hitsPerBatch = 100 },
+        HIGH = { hits = 400000, batches = 4000, hitsPerBatch = 100 },
+        EXTREME = { hits = 600000, batches = 6000, hitsPerBatch = 100 },
+        ULTIMATE = { hits = 800000, batches = 8000, hitsPerBatch = 100 }
+    }
+
+    local HITS_PER_SECOND = 1000
+
+    local function startThunderSpam(mode)
+        if not remote then
+            notify("Remote not found")
+            return
+        end
+        
+        local config = spamConfig[mode]
+        if not config then return end
+        
+        spamActive = true
+        local totalHits = config.hits
+        local batches = config.batches
+        local hitsPerBatch = config.hitsPerBatch
+        local hitsSent = 0
+        local batchesDone = 0
+        local args = {"Flaming Thunder God", Vector3.new(-1696.75, 830, -549.46)}
+        
+        local batchDelay = hitsPerBatch / HITS_PER_SECOND
+        
+        local estimatedSeconds = totalHits / HITS_PER_SECOND
+        if estimatedSeconds > 60 then
+            notify(string.format("%s: %d hits (~%d min)", mode, totalHits, math.floor(estimatedSeconds/60)))
+        else
+            notify(string.format("%s: %d hits (~%d sec)", mode, totalHits, math.floor(estimatedSeconds)))
+        end
+        
+        spamThread = task.spawn(function()
+            local startTime = os.clock()
+            
+            while spamActive and hitsSent < totalHits do
+                for i = 1, hitsPerBatch do
+                    pcall(function()
+                        remote:FireServer(unpack(args))
+                    end)
+                    hitsSent = hitsSent + 1
+                    if hitsSent >= totalHits then break end
+                end
+                
+                batchesDone = batchesDone + 1
+                
+                if batchesDone % math.max(1, math.floor(batches/10)) == 0 or hitsSent >= totalHits then
+                    local percent = math.floor((hitsSent / totalHits) * 100)
+                    print(string.format("⚡ [%s]: %d%% (%d/%d hits)", mode, percent, hitsSent, totalHits))
+                end
+                
+                task.wait(batchDelay)
+            end
+            
+            spamActive = false
+            local totalTime = os.clock() - startTime
+            notify(string.format("Complete: %d hits in %.1f sec", hitsSent, totalTime))
+        end)
+    end
+
+    -- // Intensity Selection Buttons
+    local intFrame = Instance.new("Frame")
+    intFrame.Size = UDim2.new(0.95, 0, 0, 40)
+    intFrame.BackgroundTransparency = 1
+    intFrame.Parent = container
+
+    local lowBtn = Instance.new("TextButton")
+    lowBtn.Size = UDim2.new(0.19, 0, 1, 0)
+    lowBtn.Position = UDim2.new(0, 0, 0, 0)
+    lowBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    lowBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+    lowBtn.Text = "LOW"
+    lowBtn.Font = Enum.Font.SourceSansBold
+    lowBtn.TextSize = 14
+    lowBtn.Parent = intFrame
+    Instance.new("UICorner", lowBtn).CornerRadius = UDim.new(0, 6)
+
+    local medBtn = Instance.new("TextButton")
+    medBtn.Size = UDim2.new(0.19, 0, 1, 0)
+    medBtn.Position = UDim2.new(0.2, 0, 0, 0)
+    medBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    medBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+    medBtn.Text = "MED"
+    medBtn.Font = Enum.Font.SourceSansBold
+    medBtn.TextSize = 14
+    medBtn.Parent = intFrame
+    Instance.new("UICorner", medBtn).CornerRadius = UDim.new(0, 6)
+
+    local highBtn = Instance.new("TextButton")
+    highBtn.Size = UDim2.new(0.19, 0, 1, 0)
+    highBtn.Position = UDim2.new(0.4, 0, 0, 0)
+    highBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+    highBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    highBtn.Text = "HIGH"
+    highBtn.Font = Enum.Font.SourceSansBold
+    highBtn.TextSize = 14
+    highBtn.Parent = intFrame
+    Instance.new("UICorner", highBtn).CornerRadius = UDim.new(0, 6)
+
+    local extBtn = Instance.new("TextButton")
+    extBtn.Size = UDim2.new(0.19, 0, 1, 0)
+    extBtn.Position = UDim2.new(0.6, 0, 0, 0)
+    extBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    extBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+    extBtn.Text = "EXTREME"
+    extBtn.Font = Enum.Font.SourceSansBold
+    extBtn.TextSize = 12
+    extBtn.Parent = intFrame
+    Instance.new("UICorner", extBtn).CornerRadius = UDim.new(0, 6)
+
+    local ultBtn = Instance.new("TextButton")
+    ultBtn.Size = UDim2.new(0.19, 0, 1, 0)
+    ultBtn.Position = UDim2.new(0.8, 0, 0, 0)
+    ultBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    ultBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+    ultBtn.Text = "ULTIMATE"
+    ultBtn.Font = Enum.Font.SourceSansBold
+    ultBtn.TextSize = 10
+    ultBtn.Parent = intFrame
+    Instance.new("UICorner", ultBtn).CornerRadius = UDim.new(0, 6)
+
+    -- Mode selection
+    lowBtn.MouseButton1Click:Connect(function()
+        currentMode = "LOW"
+        lowBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        lowBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        medBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        medBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        highBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        highBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        extBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        extBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        ultBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        ultBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        notify("LOW: 100k hits (1k/sec)")
+    end)
+
+    medBtn.MouseButton1Click:Connect(function()
+        currentMode = "MEDIUM"
+        medBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        medBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        lowBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        lowBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        highBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        highBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        extBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        extBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        ultBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        ultBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        notify("MEDIUM: 200k hits (1k/sec)")
+    end)
+
+    highBtn.MouseButton1Click:Connect(function()
+        currentMode = "HIGH"
+        highBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        highBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        lowBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        lowBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        medBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        medBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        extBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        extBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        ultBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        ultBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        notify("HIGH: 400k hits (1k/sec)")
+    end)
+
+    extBtn.MouseButton1Click:Connect(function()
+        currentMode = "EXTREME"
+        extBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        extBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        lowBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        lowBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        medBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        medBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        highBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        highBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        ultBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        ultBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        notify("EXTREME: 600k hits (1k/sec)")
+    end)
+
+    ultBtn.MouseButton1Click:Connect(function()
+        currentMode = "ULTIMATE"
+        ultBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+        ultBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        lowBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        lowBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        medBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        medBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        highBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        highBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        extBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        extBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        notify("ULTIMATE: 800k hits (1k/sec)")
+    end)
+
+    -- // Thunder God Button
+    createBtn("🔥 THUNDER GOD", function()
+        if spamActive then
+            spamActive = false
+            if spamThread then
+                task.cancel(spamThread)
+            end
+            notify("Stopped")
+        else
+            startThunderSpam(currentMode)
+        end
+    end)
+
+    -- // Teleport Buttons
+    createBtn("📍 Yoriichi", function() 
+        tweenTeleport(Vector3.new(-32.71, 1061.4, 2104.77), 500)
+    end)
+    
+    createBtn("📍 Demon Cave", function() 
+        tweenTeleport(Vector3.new(-1132.82, 840.20, -888.86), 500)
+    end)
+    
+    createBtn("📍 Infinity Castle", function() 
+        tweenTeleport(Vector3.new(-1007.4, 273.26, -4366.24), 500)
+    end)
+    
+    createBtn("📍 Tanjiro", function() 
+        tweenTeleport(Vector3.new(4094.41, 1026.30, 819.92), 500)
+    end)
+
+    -- // Improved Item Finder (Flute/Earrings)
+    createBtn("🎯 Find Flute/Earrings", function()
+        local found = nil
+        local playerPos = player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player.Character.HumanoidRootPart.Position
+        if not playerPos then
+            notify("Character not loaded")
+            return
+        end
+        local closestDist = math.huge
+        
+        -- Search in workspace and its descendants for items containing "flute", "earring", "barrel"
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("BasePart") and obj.Position then
+                local name = obj.Name:lower()
+                if name:find("flute") or name:find("earring") or name == "barrel" or name:find("barrel") then
+                    local dist = (obj.Position - playerPos).Magnitude
+                    if dist < closestDist then
+                        closestDist = dist
+                        found = obj
+                    end
+                end
+            end
+        end
+        
+        if found then
+            tweenTeleport(found.Position + Vector3.new(0, 5, 0), 500)
+            notify("Found: " .. found.Name)
+        notify("Found: " .. found.Name)
+        else
+            notify("No items found")
+        end
+    end)
+
+    -- // Improved Scan Items
+    createBtn("🔍 Scan Items", function()
+        local flutes = 0
+        local barrels = 0
+        local earrings = 0
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("BasePart") then
+                local name = obj.Name:lower()
+                if name:find("flute") then
+                    flutes = flutes + 1
+                elseif name:find("barrel") then
+                    barrels = barrels + 1
+                elseif name:find("earring") then
+                    earrings = earrings + 1
+                end
+            end
+        end
+        notify(string.format("Flutes: %d, Barrels: %d, Earrings: %d", flutes, barrels, earrings))
+    end)
+
+    -- // Remove Arms Button
+    createBtn("💪 Remove Arms", removeArms)
+end
+            
