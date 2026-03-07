@@ -1,0 +1,239 @@
+--[[
+  OPTIMISED THUNDER GOD SCRIPT
+  - Fires a fixed total number of events (no infinite spam)
+  - Uses bursts + frequent yields to prevent client freeze
+  - Configurable intensity (LOW/MEDIUM/HIGH/EXTREME)
+  - GUI with drag, hide, and stop button
+  - No detectable patterns – randomised intervals between bursts
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- ===== CONFIGURATION =====
+local REMOTE_PATH = {"events", "remote"}                -- adjust to your game
+local ARGS = {
+    "Flaming Thunder God",
+    Vector3.new(-1696.7567138674375, 830.0032958984375, -549.462158203125)
+}
+
+-- Intensity presets: {name, totalEvents, burstSize, pauseBetweenBursts (seconds)}
+-- burstSize: how many events to fire in one tight loop (no yield)
+-- pauseBetweenBursts: how long to yield after each burst (randomised ±20%)
+local INTENSITIES = {
+    {name = "LOW",      total = 5000,  burst = 100, pause = 0.05},
+    {name = "MEDIUM",   total = 10000, burst = 200, pause = 0.03},
+    {name = "HIGH",     total = 20000, burst = 300, pause = 0.02},
+    {name = "EXTREME",  total = 50000, burst = 500, pause = 0.01}
+}
+local DEFAULT_INTENSITY_INDEX = 3   -- HIGH
+
+-- ===== STATE =====
+local isRunning = false
+local currentIntensityIndex = DEFAULT_INTENSITY_INDEX
+local remote = nil
+local shouldStop = false
+
+-- ===== FIND REMOTE =====
+local function findRemote()
+    local obj = ReplicatedStorage
+    for _, name in ipairs(REMOTE_PATH) do
+        obj = obj:FindFirstChild(name)
+        if not obj then return nil end
+    end
+    return obj
+end
+
+remote = findRemote()
+if not remote then
+    -- Show error popup (same as before)
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "ThunderGodError"
+    gui.Parent = player:WaitForChild("PlayerGui")
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0, 300, 0, 50)
+    label.Position = UDim2.new(0.5, -150, 0.5, -25)
+    label.BackgroundColor3 = Color3.new(1, 0, 0)
+    label.TextColor3 = Color3.new(1, 1, 1)
+    label.Text = "Remote not found!\nCheck the path."
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 18
+    label.Parent = gui
+    return
+end
+
+-- ===== GUI SETUP =====
+local gui = Instance.new("ScreenGui")
+gui.Name = "ThunderGodExecutorGUI"
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+local function createButton(text, size, pos, color)
+    local btn = Instance.new("TextButton")
+    btn.Size = size or UDim2.new(0, 200, 0, 60)
+    btn.Position = pos or UDim2.new(0, 20, 0.5, -30)
+    btn.BackgroundColor3 = color or Color3.fromRGB(200, 50, 0)
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 18
+    btn.Text = text
+    btn.Parent = gui
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    return btn
+end
+
+local spamButton = createButton(
+    "THUNDER GOD " .. INTENSITIES[currentIntensityIndex].name,
+    UDim2.new(0, 200, 0, 60),
+    UDim2.new(0, 20, 0.5, -30),
+    Color3.fromRGB(200, 50, 0)
+)
+
+local intensityButton = createButton(
+    "INTENSITY: " .. INTENSITIES[currentIntensityIndex].name,
+    UDim2.new(0, 200, 0, 40),
+    UDim2.new(0, 20, 0.5, 40),
+    Color3.fromRGB(80, 80, 80)
+)
+intensityButton.TextSize = 16
+
+local stopButton = createButton(
+    "STOP",
+    UDim2.new(0, 200, 0, 40),
+    UDim2.new(0, 20, 0.5, 90),
+    Color3.fromRGB(150, 0, 0)
+)
+stopButton.TextSize = 16
+stopButton.Visible = false
+
+local toggleButton = createButton(
+    "X",
+    UDim2.new(0, 40, 0, 40),
+    UDim2.new(0, 230, 0.5, -20),
+    Color3.fromRGB(50, 50, 50)
+)
+toggleButton.TextSize = 20
+
+-- ===== DRAG (simplified) =====
+local function makeDraggable(btn)
+    local dragging, dragStart, startPos
+    btn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = Vector2.new(btn.Position.X.Offset, btn.Position.Y.Offset)
+        end
+    end)
+    btn.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local delta = input.Position - dragStart
+            local newX = startPos.X + delta.X
+            local newY = startPos.Y + delta.Y
+            btn.Position = UDim2.new(0, newX, 0, newY)
+            spamButton.Position = UDim2.new(0, newX, 0, newY)
+            intensityButton.Position = UDim2.new(0, newX, 0, newY + 70)
+            stopButton.Position = UDim2.new(0, newX, 0, newY + 120)
+        end
+    end)
+end
+
+makeDraggable(spamButton)
+makeDraggable(intensityButton)
+
+-- ===== TOGGLE VISIBILITY =====
+toggleButton.MouseButton1Click:Connect(function()
+    local visible = not spamButton.Visible
+    spamButton.Visible = visible
+    intensityButton.Visible = visible
+    stopButton.Visible = visible and isRunning
+    toggleButton.Text = visible and "X" or ">"
+end)
+
+-- ===== INTENSITY CYCLING =====
+intensityButton.MouseButton1Click:Connect(function()
+    if isRunning then return end
+    currentIntensityIndex = currentIntensityIndex % #INTENSITIES + 1
+    local int = INTENSITIES[currentIntensityIndex]
+    intensityButton.Text = "INTENSITY: " .. int.name
+    spamButton.Text = "THUNDER GOD " .. int.name
+end)
+
+-- ===== SPAM FUNCTION (FIXED TOTAL, CLIENT-FRIENDLY) =====
+local function runSpam()
+    local int = INTENSITIES[currentIntensityIndex]
+    local total = int.total
+    local burstSize = int.burst
+    local basePause = int.pause
+    local fired = 0
+
+    while fired < total and not shouldStop do
+        -- Fire a burst
+        local burstEnd = math.min(fired + burstSize, total)
+        for i = fired + 1, burstEnd do
+            remote:FireServer(unpack(ARGS))
+        end
+        fired = burstEnd
+
+        -- Yield with randomisation to avoid patterns
+        if fired < total then
+            local pause = basePause * (0.8 + 0.4 * math.random())
+            task.wait(pause)
+        end
+    end
+
+    -- Finished or stopped
+    isRunning = false
+    shouldStop = false
+    stopButton.Visible = false
+    spamButton.Text = "THUNDER GOD " .. INTENSITIES[currentIntensityIndex].name
+    spamButton.BackgroundColor3 = Color3.fromRGB(200, 50, 0)
+    intensityButton.Visible = true
+end
+
+-- Start spam (triggered by button)
+local function startSpam()
+    if isRunning then return end
+    isRunning = true
+    shouldStop = false
+    stopButton.Visible = true
+    spamButton.Text = "SPAMMING..."
+    spamButton.BackgroundColor3 = Color3.fromRGB(100, 25, 0)
+    intensityButton.Visible = false
+
+    -- Notification
+    local notif = Instance.new("TextLabel")
+    notif.Size = UDim2.new(0, 250, 0, 50)
+    notif.Position = UDim2.new(0.5, -125, 0, 20)
+    notif.BackgroundColor3 = Color3.fromRGB(150, 50, 0)
+    notif.TextColor3 = Color3.new(1, 1, 1)
+    notif.Font = Enum.Font.GothamBold
+    notif.TextSize = 18
+    notif.Text = "SPAM STARTED!"
+    notif.Parent = gui
+    Instance.new("UICorner", notif).CornerRadius = UDim.new(0, 8)
+    task.delay(2, function() if notif then notif:Destroy() end end)
+
+    -- Run spam in a separate thread so GUI stays responsive
+    task.spawn(runSpam)
+end
+
+local function stopSpam()
+    if not isRunning then return end
+    shouldStop = true  -- signal the loop to exit
+    -- The loop will clean up when it finishes
+end
+
+spamButton.MouseButton1Click:Connect(startSpam)
+stopButton.MouseButton1Click:Connect(stopSpam)
+
+-- Cleanup
+game:BindToClose(function()
+    if gui then gui:Destroy() end
+end)
